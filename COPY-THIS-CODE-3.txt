@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt 4D Optimizer - Lyra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+/* CSS Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Color System */
+    --primary-500: #00A9FF;
+    --primary-400: #33BBFF;
+    --primary-700: #0087CC;
+    
+    --neutral-950: #000000;
+    --neutral-900: #0A0A0A;
+    --neutral-800: #1F1F1F;
+    --neutral-400: #A1A1AA;
+    --neutral-200: #E4E4E7;
+    --neutral-50: #FAFAFA;
+    
+    --success-500: #22C55E;
+    --warning-500: #FACC15;
+    --error-500: #EF4444;
+    
+    /* Typography */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    
+    /* Spacing (8px base) */
+    --space-xs: 8px;
+    --space-sm: 16px;
+    --space-md: 24px;
+    --space-lg: 32px;
+    --space-xl: 48px;
+    --space-xxl: 64px;
+    
+    /* Radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    
+    /* Transitions */
+    --transition-fast: 200ms ease-out;
+    --transition-normal: 300ms ease-out;
+    --transition-slow: 800ms ease-out-cubic;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--neutral-950);
+    color: var(--neutral-200);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* App Container */
+.app {
+    min-height: 100vh;
+    padding: var(--space-xl) var(--space-md);
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: var(--space-xxl);
+}
+
+.title {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -2%;
+    color: var(--neutral-50);
+    margin-bottom: var(--space-sm);
+}
+
+.subtitle {
+    font-size: 16px;
+    color: var(--neutral-400);
+    font-weight: 400;
+}
+
+/* Main Content Layout */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: var(--space-xl);
+    align-items: start;
+}
+
+/* Left Column */
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+/* Section Titles */
+.section-title {
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -1%;
+    color: var(--neutral-50);
+    margin-bottom: var(--space-lg);
+}
+
+/* Input Section */
+.input-section {
+    background-color: var(--neutral-900);
+    border: 2px solid var(--primary-500);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    box-shadow: 0 4px 12px rgba(0, 169, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.input-section:hover {
+    box-shadow: 0 6px 20px rgba(0, 169, 255, 0.2), 0 4px 8px rgba(0, 0, 0, 0.15);
+    border-color: var(--primary-400);
+}
+
+.input-section::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    background: linear-gradient(45deg, var(--primary-500), var(--primary-400), var(--primary-700), var(--primary-500));
+    border-radius: var(--radius-md);
+    z-index: -1;
+    opacity: 0.4;
+    animation: frameGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes frameGlow {
+    0% { opacity: 0.3; }
+    100% { opacity: 0.6; }
+}
+
+.input-container {
+    position: relative;
+    margin-bottom: var(--space-lg);
+}
+
+#rawInput {
+    width: 100%;
+    background-color: transparent;
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    font-size: 16px;
+    font-family: var(--font-family);
+    color: var(--neutral-200);
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 120px;
+    transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+#rawInput:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(0, 169, 255, 0.25);
+}
+
+#rawInput::placeholder {
+    color: var(--neutral-400);
+}
+
+.input-stats {
+    position: absolute;
+    bottom: var(--space-sm);
+    right: var(--space-sm);
+    font-size: 14px;
+    color: var(--neutral-400);
+}
+
+/* Input Buttons Container */
+.input-buttons {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Clear Button */
+.clear-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--neutral-800);
+    color: var(--neutral-200);
+    border: 1px solid var(--neutral-400);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    text-decoration: none;
+}
+
+.clear-button:hover {
+    background-color: var(--neutral-700);
+    border-color: var(--neutral-300);
+    color: var(--neutral-50);
+}
+
+.clear-button:active {
+    transform: translateY(1px);
+}
+
+/* CTA Button */
+.cta-button {
+    width: 100%;
+    height: 52px;
+    background-color: var(--primary-500);
+    color: var(--neutral-950);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 600;
+    font-family: var(--font-family);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    transition: all var(--transition-fast);
+}
+
+.cta-button:hover {
+    background-color: var(--primary-400);
+    box-shadow: 0 0 16px rgba(0, 169, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.cta-button:active {
+    background-color: var(--primary-700);
+    transform: translateY(0);
+}
+
+.cta-button:disabled {
+    background-color: var(--neutral-800);
+    color: var(--neutral-400);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Process Section */
+.process-section {
+    background-color: var(--neutral-900);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+}
+
+.process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-md);
+}
+
+.process-step {
+    background-color: var(--neutral-800);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: var(--space-md);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.process-step.active {
+    border-top: 3px solid var(--primary-500);
+    background-color: var(--neutral-900);
+}
+
+.process-step.complete::after {
+    content: '✓';
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    width: 20px;
+    height: 20px;
+    background-color: var(--success-500);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.step-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--neutral-400);
+    transition: color var(--transition-normal);
+}
+
+.process-step.active .step-icon {
+    color: var(--primary-500);
+}
+
+.step-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--neutral-400);
+    transition: color var(--transition-normal);
+}
+
+.process-step.active .step-title {
+    color: var(--neutral-50);
+}
+
+.step-content {
+    font-size: 14px;
+    color: var(--neutral-400);
+    line-height: 1.5;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-normal);
+}
+
+.process-step.active .step-content {
+    max-height: 200px;
+}
+
+/* Right Column */
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* Output Panel */
+.output-panel {
+    background-color: var(--neutral-900);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+}
+
+.output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+}
+
+.output-title {
+    font-size: 25px;
+    font-weight: 600;
+    color: var(--neutral-50);
+}
+
+/* Score Gauge */
+.score-container {
+    position: relative;
+}
+
+.score-gauge {
+    position: relative;
+    width: 120px;
+    height: 120px;
+}
+
+.score-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+#scoreValue {
+    display: block;
+    font-size: 61px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -2%;
+    color: var(--neutral-50);
+}
+
+.score-max {
+    font-size: 18px;
+    color: var(--neutral-400);
+    font-weight: 400;
+}
+
+/* Output Tabs */
+.output-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--neutral-800);
+    margin-bottom: var(--space-md);
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: var(--space-sm) var(--space-md);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--neutral-400);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all var(--transition-fast);
+}
+
+.tab-btn.active {
+    color: var(--primary-500);
+    border-bottom-color: var(--primary-500);
+}
+
+.tab-btn:hover {
+    color: var(--neutral-200);
+}
+
+/* Tab Content */
+.tab-content {
+    position: relative;
+    min-height: 300px;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+#optimizedOutput {
+    width: 100%;
+    min-height: 300px;
+    background-color: var(--neutral-800);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-sm);
+    padding: var(--space-md);
+    font-size: 16px;
+    font-family: var(--font-family);
+    color: var(--neutral-200);
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.text-display {
+    background-color: var(--neutral-800);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-sm);
+    padding: var(--space-md);
+    font-size: 16px;
+    color: var(--neutral-200);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    min-height: 300px;
+}
+
+.analysis-content {
+    font-size: 14px;
+}
+
+.analysis-content h4 {
+    color: var(--primary-500);
+    margin-bottom: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.analysis-content h4:first-child {
+    margin-top: 0;
+}
+
+.analysis-content ul {
+    margin-left: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.analysis-content li {
+    margin-bottom: var(--space-xs);
+}
+
+/* Copy Button */
+.copy-btn {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    background-color: var(--neutral-800);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 14px;
+    color: var(--neutral-200);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+    background-color: var(--primary-500);
+    color: var(--neutral-950);
+    border-color: var(--primary-500);
+}
+
+#optimizedTab {
+    position: relative;
+}
+
+/* Tips Panel */
+.tips-panel {
+    background-color: var(--neutral-900);
+    border: 1px solid var(--neutral-800);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+}
+
+.tips-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--neutral-50);
+    margin-bottom: var(--space-md);
+}
+
+.tips-list {
+    list-style: none;
+}
+
+.tips-list li {
+    font-size: 14px;
+    color: var(--neutral-400);
+    margin-bottom: var(--space-xs);
+    padding-left: var(--space-md);
+    position: relative;
+}
+
+.tips-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--primary-500);
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.loading-content {
+    text-align: center;
+    color: var(--neutral-50);
+}
+
+.lyra-logo {
+    margin-bottom: var(--space-lg);
+    animation: pulse 2s infinite;
+}
+
+.loading-content h3 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: var(--space-sm);
+}
+
+.loading-content p {
+    font-size: 16px;
+    color: var(--neutral-400);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1023px) {
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+    }
+    
+    /* Removed order: -1 to maintain input first, output second layout */
+}
+
+@media (max-width: 767px) {
+    .app {
+        padding: var(--space-lg) var(--space-sm);
+    }
+    
+    .title {
+        font-size: 31px;
+    }
+    
+    .section-title {
+        font-size: 25px;
+    }
+    
+    .process-steps {
+        grid-template-columns: 1fr;
+    }
+    
+    .output-header {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+    }
+    
+    .score-gauge {
+        width: 100px;
+        height: 100px;
+    }
+    
+    #scoreValue {
+        font-size: 38px;
+    }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">Prompt 4D Optimizer</h1>
+            <p class="subtitle">Transform any input into precision-crafted prompts • Powered by Lyra</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column - Input and Process -->
+            <div class="left-column">
+                <!-- Input Section -->
+                <section class="input-section">
+                    <h2 class="section-title">Your Raw Input</h2>
+                    <div class="input-container">
+                        <textarea 
+                            id="rawInput" 
+                            placeholder="Paste your raw prompt or request here... Be as brief or detailed as you'd like - Lyra will optimize it."
+                            rows="8"
+                        ></textarea>
+                        <div class="input-stats">
+                            <span id="charCount">0</span> characters
+                        </div>
+                    </div>
+                    <div class="input-buttons">
+                        <button id="clearBtn" class="clear-button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3,6 5,6 21,6"/>
+                                <path d="M19,6V20a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6M8,6V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                                <path d="M10,11V17"/>
+                                <path d="M14,11V17"/>
+                                <path d="M10,11a2,2,0,0,1,4,0v6a2,2,0,0,1-4,0Z"/>
+                            </svg>
+                            Clear
+                        </button>
+                        <button id="optimizeBtn" class="cta-button">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                            Optimize Prompt
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4-D Process Visualization -->
+                <section class="process-section">
+                    <h2 class="section-title">4-D Optimization Process</h2>
+                    <div class="process-steps" id="processSteps">
+                        <!-- Steps will be populated by JavaScript -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column - Output -->
+            <div class="right-column">
+                <div class="output-panel">
+                    <div class="output-header">
+                        <h3 class="output-title">Optimized Prompt</h3>
+                        <div class="score-container">
+                            <div class="score-gauge">
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="52" fill="none" stroke="#1F1F1F" stroke-width="8"/>
+                                    <circle id="scoreCircle" cx="60" cy="60" r="52" fill="none" stroke="#00A9FF" stroke-width="8" 
+                                            stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+                                            transform="rotate(-90 60 60)"/>
+                                </svg>
+                                <div class="score-text">
+                                    <span id="scoreValue">0</span>
+                                    <span class="score-max">/100</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="output-content">
+                        <div class="output-tabs">
+                            <button class="tab-btn active" data-tab="optimized">Optimized</button>
+                            <button class="tab-btn" data-tab="original">Original</button>
+                            <button class="tab-btn" data-tab="analysis">Analysis</button>
+                        </div>
+                        
+                        <div class="tab-content">
+                            <div id="optimizedTab" class="tab-pane active">
+                                <textarea id="optimizedOutput" readonly placeholder="Your optimized prompt will appear here..."></textarea>
+                                <button id="copyBtn" class="copy-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                    </svg>
+                                    Copy
+                                </button>
+                            </div>
+                            
+                            <div id="originalTab" class="tab-pane">
+                                <div id="originalDisplay" class="text-display"></div>
+                            </div>
+                            
+                            <div id="analysisTab" class="tab-pane">
+                                <div id="analysisDisplay" class="text-display analysis-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Section -->
+                <div class="tips-panel">
+                    <h4 class="tips-title">💡 Prompt Engineering Tips</h4>
+                    <ul class="tips-list">
+                        <li>Be specific about your desired output format</li>
+                        <li>Provide context and constraints</li>
+                        <li>Use role-playing when helpful</li>
+                        <li>Break complex tasks into steps</li>
+                        <li>Include examples when possible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="lyra-logo">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="30" stroke="#00A9FF" stroke-width="2"/>
+                    <path d="M20 32h24M32 20v24" stroke="#00A9FF" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h3>Optimizing with Lyra...</h3>
+            <p>Applying 4-D methodology to transform your input</p>
+        </div>
+    </div>
+
+    <script>
+// Prompt 4D Optimizer - Lyra's Core Engine
+class PromptOptimizer {
+    constructor() {
+        this.currentStep = 0;
+        this.steps = [
+            { id: 'deconstruct', title: 'Deconstruct', icon: this.getDeconstructIcon() },
+            { id: 'diagnose', title: 'Diagnose', icon: this.getDiagnoseIcon() },
+            { id: 'develop', title: 'Develop', icon: this.getDevelopIcon() },
+            { id: 'deliver', title: 'Deliver', icon: this.getDeliverIcon() }
+        ];
+        this.init();
+    }
+
+    init() {
+        this.renderSteps();
+        this.bindEvents();
+        this.updateCharCount();
+    }
+
+    bindEvents() {
+        const rawInput = document.getElementById('rawInput');
+        const optimizeBtn = document.getElementById('optimizeBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+
+        rawInput.addEventListener('input', () => this.updateCharCount());
+        optimizeBtn.addEventListener('click', () => this.optimizePrompt());
+        clearBtn.addEventListener('click', () => this.clearAll());
+        copyBtn.addEventListener('click', () => this.copyToClipboard());
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
+        });
+
+        // Enable optimize button when text is entered
+        rawInput.addEventListener('input', () => {
+            optimizeBtn.disabled = rawInput.value.trim().length === 0;
+        });
+    }
+
+    updateCharCount() {
+        const charCount = document.getElementById('rawInput').value.length;
+        document.getElementById('charCount').textContent = charCount;
+    }
+
+    renderSteps() {
+        const stepsContainer = document.getElementById('processSteps');
+        stepsContainer.innerHTML = this.steps.map((step, index) => `
+            <div class="process-step" id="step-${step.id}">
+                <div class="step-header">
+                    ${step.icon}
+                    <h3 class="step-title">${step.title}</h3>
+                </div>
+                <div class="step-content">
+                    <div id="content-${step.id}"></div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    switchTab(tabName) {
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+        // Update tab content
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.remove('active');
+        });
+        document.getElementById(`${tabName}Tab`).classList.add('active');
+    }
+
+    async optimizePrompt() {
+        const rawInput = document.getElementById('rawInput').value.trim();
+        if (!rawInput) return;
+
+        // Show loading overlay
+        this.showLoading();
+
+        // Simulate processing time for better UX
+        await this.delay(2000);
+
+        try {
+            // Apply 4-D methodology
+            const analysis = this.analyzeInput(rawInput);
+            const optimizedPrompt = this.generateOptimizedPrompt(analysis);
+            const score = this.calculateScore(analysis);
+
+            // Update UI with results
+            this.displayResults(rawInput, optimizedPrompt, analysis, score);
+            this.updateScoreGauge(score);
+            
+        } catch (error) {
+            console.error('Optimization error:', error);
+        } finally {
+            this.hideLoading();
+        }
+    }
+
+    analyzeInput(input) {
+        // Step 1: DECONSTRUCT
+        const intent = this.extractIntent(input);
+        const entities = this.extractEntities(input);
+        const context = this.extractContext(input);
+        const requirements = this.extractRequirements(input);
+        const constraints = this.extractConstraints(input);
+
+        // Step 2: DIAGNOSE
+        const diagnosis = this.diagnoseIssues(input, { intent, entities, context, requirements, constraints });
+
+        // Step 3: DEVELOP strategy
+        const strategy = this.developStrategy(diagnosis);
+
+        return {
+            original: input,
+            intent,
+            entities,
+            context,
+            requirements,
+            constraints,
+            diagnosis,
+            strategy
+        };
+    }
+
+    extractIntent(input) {
+        const intentPatterns = {
+            creative: /(creative|story|write|poem|art|design|imagine|create)/i,
+            technical: /(code|program|debug|technical|algorithm|function|implement)/i,
+            educational: /(explain|teach|learn|education|tutorial|guide|understand)/i,
+            analytical: /(analyze|research|data|metrics|compare|evaluate|assessment)/i,
+            problem_solving: /(solve|fix|resolve|troubleshoot|optimize|improve)/i,
+            generation: /(generate|produce|create|build|make|generate)/i
+        };
+
+        for (const [type, pattern] of Object.entries(intentPatterns)) {
+            if (pattern.test(input)) {
+                return {
+                    type,
+                    confidence: this.calculateConfidence(pattern, input),
+                    description: this.getIntentDescription(type)
+                };
+            }
+        }
+
+        return {
+            type: 'general',
+            confidence: 0.5,
+            description: 'General task requiring AI assistance'
+        };
+    }
+
+    extractEntities(input) {
+        const entities = {
+            nouns: [],
+            people: [],
+            places: [],
+            concepts: [],
+            actions: []
+        };
+
+        // Simple entity extraction (in a real implementation, would use NLP)
+        const words = input.toLowerCase().split(/\s+/);
+        
+        // Common entity indicators
+        const peopleIndicators = ['person', 'people', 'user', 'customer', 'employee', 'manager', 'developer'];
+        const placeIndicators = ['location', 'place', 'city', 'country', 'office', 'home', 'store'];
+        const actionIndicators = ['create', 'build', 'make', 'design', 'write', 'analyze', 'solve'];
+
+        words.forEach(word => {
+            if (peopleIndicators.some(indicator => word.includes(indicator))) {
+                entities.people.push(word);
+            } else if (placeIndicators.some(indicator => word.includes(indicator))) {
+                entities.places.push(word);
+            } else if (actionIndicators.some(indicator => word.includes(indicator))) {
+                entities.actions.push(word);
+            } else if (word.length > 3) {
+                entities.concepts.push(word);
+            }
+        });
+
+        return entities;
+    }
+
+    extractContext(input) {
+        const context = {
+            domain: 'general',
+            timeframe: 'unspecified',
+            audience: 'general',
+            purpose: 'unspecified',
+            background: []
+        };
+
+        // Domain detection
+        const domainPatterns = {
+            business: /(business|company|corporate|business|revenue|profit|marketing|sales)/i,
+            technology: /(tech|software|hardware|computer|digital|code|programming)/i,
+            education: /(school|university|student|teacher|course|curriculum|learning)/i,
+            healthcare: /(health|medical|doctor|patient|treatment|healthcare)/i,
+            finance: /(finance|money|investment|budget|cost|financial|banking)/i
+        };
+
+        for (const [domain, pattern] of Object.entries(domainPatterns)) {
+            if (pattern.test(input)) {
+                context.domain = domain;
+                break;
+            }
+        }
+
+        // Timeframe detection
+        if (/(urgent|immediately|asap|quick|fast)/i.test(input)) {
+            context.timeframe = 'urgent';
+        } else if (/(soon|this week|this month)/i.test(input)) {
+            context.timeframe = 'short-term';
+        } else if (/(long-term|future|eventually)/i.test(input)) {
+            context.timeframe = 'long-term';
+        }
+
+        return context;
+    }
+
+    extractRequirements(input) {
+        const requirements = {
+            output_format: 'text',
+            length: 'medium',
+            tone: 'neutral',
+            specificity: 'moderate',
+            examples_needed: false
+        };
+
+        // Format requirements
+        if (/markdown|md|heading/i.test(input)) requirements.output_format = 'markdown';
+        if (/list|bullet|numbered/i.test(input)) requirements.output_format = 'list';
+        if (/table|chart|graph/i.test(input)) requirements.output_format = 'structured';
+        if (/code|snippet|function/i.test(input)) requirements.output_format = 'code';
+
+        // Length requirements
+        if (/(brief|short|concise|summary)/i.test(input)) requirements.length = 'short';
+        if (/(detailed|comprehensive|extensive|thorough)/i.test(input)) requirements.length = 'long';
+
+        // Tone requirements
+        if (/(professional|business|corporate)/i.test(input)) requirements.tone = 'professional';
+        if (/(casual|friendly|informal)/i.test(input)) requirements.tone = 'casual';
+        if (/(academic|formal|scientific)/i.test(input)) requirements.tone = 'academic';
+
+        // Examples
+        if (/example|sample|demo/i.test(input)) requirements.examples_needed = true;
+
+        return requirements;
+    }
+
+    extractConstraints(input) {
+        const constraints = {
+            length_limits: [],
+            style_constraints: [],
+            content_constraints: [],
+            technical_constraints: []
+        };
+
+        // Length constraints
+        const lengthMatches = input.match(/\b(\d+)\s*(words?|characters?|pages?)\b/gi);
+        if (lengthMatches) {
+            constraints.length_limits = lengthMatches;
+        }
+
+        // Style constraints
+        if (/avoid|don't|not|no/i.test(input)) {
+            constraints.content_constraints.push('Contains avoidance requirements');
+        }
+
+        if (/must|should|required/i.test(input)) {
+            constraints.content_constraints.push('Contains mandatory requirements');
+        }
+
+        return constraints;
+    }
+
+    diagnoseIssues(input, analysis) {
+        const issues = [];
+        const suggestions = [];
+
+        // Clarity diagnosis
+        if (analysis.intent.confidence < 0.7) {
+            issues.push({
+                type: 'clarity',
+                severity: 'medium',
+                description: 'Intent is not clearly defined',
+                suggestion: 'Specify what type of output or assistance you need'
+            });
+        }
+
+        // Specificity diagnosis
+        const wordCount = input.split(/\s+/).length;
+        if (wordCount < 5) {
+            issues.push({
+                type: 'specificity',
+                severity: 'high',
+                description: 'Input is too brief and lacks detail',
+                suggestion: 'Provide more context and specific details about your requirements'
+            });
+        }
+
+        // Context diagnosis
+        if (!analysis.context.domain || analysis.context.domain === 'general') {
+            issues.push({
+                type: 'context',
+                severity: 'medium',
+                description: 'Domain context is unclear',
+                suggestion: 'Specify the domain, industry, or field your request relates to'
+            });
+        }
+
+        // Structure diagnosis
+        if (!input.includes('?') && !input.includes('!') && !input.includes(':')) {
+            issues.push({
+                type: 'structure',
+                severity: 'low',
+                description: 'Input lacks clear structure or punctuation',
+                suggestion: 'Use clear questions, statements, or formatting to improve clarity'
+            });
+        }
+
+        return {
+            issues,
+            suggestions,
+            overall_clarity: Math.max(0.3, Math.min(1.0, analysis.intent.confidence)),
+            completeness_score: this.calculateCompletenessScore(analysis)
+        };
+    }
+
+    developStrategy(diagnosis) {
+        const strategy = {
+            techniques: [],
+            structure: 'standard',
+            enhancements: [],
+            output_approach: 'direct'
+        };
+
+        // Determine primary techniques based on diagnosis
+        if (diagnosis.overall_clarity < 0.6) {
+            strategy.techniques.push('clarification_questions');
+            strategy.enhancements.push('Add clarifying context');
+        }
+
+        if (diagnosis.completeness_score < 0.7) {
+            strategy.techniques.push('information_gaps_identification');
+            strategy.enhancements.push('Fill missing information');
+        }
+
+        // Determine structure approach
+        if (diagnosis.issues.some(issue => issue.type === 'structure')) {
+            strategy.structure = 'step_by_step';
+        }
+
+        // Output approach
+        if (diagnosis.issues.length > 2) {
+            strategy.output_approach = 'systematic';
+        }
+
+        return strategy;
+    }
+
+    generateOptimizedPrompt(analysis) {
+        const { intent, context, requirements, strategy, diagnosis } = analysis;
+        
+        // Start with role assignment
+        let optimizedPrompt = this.createRoleAssignment(intent);
+        
+        // Add context
+        optimizedPrompt += this.createContextSection(context);
+        
+        // Add task specification
+        optimizedPrompt += this.createTaskSpecification(analysis);
+        
+        // Add structure and format
+        optimizedPrompt += this.createFormatSection(requirements);
+        
+        // Add constraints and guidelines
+        optimizedPrompt += this.createConstraintsSection(diagnosis);
+        
+        // Add examples if needed
+        if (requirements.examples_needed) {
+            optimizedPrompt += this.createExamplesSection(intent);
+        }
+        
+        // Add output formatting
+        optimizedPrompt += this.createOutputFormatting(requirements);
+
+        return optimizedPrompt.trim();
+    }
+
+    createRoleAssignment(intent) {
+        const roles = {
+            creative: 'You are a creative writing expert with expertise in storytelling, narrative structure, and imaginative content creation.',
+            technical: 'You are a senior technical expert with deep knowledge in software development, systems design, and problem-solving.',
+            educational: 'You are an experienced educator and subject matter expert with skills in curriculum design and effective teaching methods.',
+            analytical: 'You are a data analyst and research expert skilled in critical thinking, methodology, and evidence-based analysis.',
+            problem_solving: 'You are a strategic problem-solving expert with experience in root cause analysis and systematic solution development.',
+            general: 'You are a knowledgeable AI assistant with expertise across multiple domains and strong analytical capabilities.'
+        };
+
+        return `${roles[intent.type] || roles.general}\n\n`;
+    }
+
+    createContextSection(context) {
+        if (context.domain === 'general') return '';
+        
+        return `**Context:** This request is in the ${context.domain} domain${context.timeframe !== 'unspecified' ? ` with ${context.timeframe} requirements` : ''}.\n\n`;
+    }
+
+    createTaskSpecification(analysis) {
+        const { intent, entities } = analysis;
+        const entityContext = entities.concepts.length > 0 ? ` Focus on: ${entities.concepts.slice(0, 3).join(', ')}.` : '';
+        
+        return `**Task:** ${intent.description}${entityContext}\n\n`;
+    }
+
+    createFormatSection(requirements) {
+        let formatPrompt = '**Output Requirements:**\n';
+        
+        if (requirements.output_format === 'markdown') {
+            formatPrompt += '- Format response using clear Markdown structure with appropriate headings and formatting\n';
+        } else if (requirements.output_format === 'list') {
+            formatPrompt += '- Present information in clear, organized lists or bullet points\n';
+        } else if (requirements.output_format === 'structured') {
+            formatPrompt += '- Use structured formatting with tables, headers, or organized sections\n';
+        } else if (requirements.output_format === 'code') {
+            formatPrompt += '- Provide code examples with proper formatting and comments\n';
+        }
+        
+        formatPrompt += `- Maintain a ${requirements.tone} tone throughout the response\n`;
+        formatPrompt += `- Aim for ${requirements.length === 'short' ? 'concise' : requirements.length === 'long' ? 'comprehensive' : 'moderate'} detail level\n\n`;
+        
+        return formatPrompt;
+    }
+
+    createConstraintsSection(diagnosis) {
+        if (diagnosis.issues.length === 0) return '';
+        
+        let constraintsPrompt = '**Important Considerations:**\n';
+        
+        diagnosis.issues.forEach(issue => {
+            if (issue.severity === 'high') {
+                constraintsPrompt += `- ${issue.suggestion}\n`;
+            }
+        });
+        
+        if (constraintsPrompt !== '**Important Considerations:**\n') {
+            constraintsPrompt += '\n';
+        }
+        
+        return constraintsPrompt;
+    }
+
+    createExamplesSection(intent) {
+        const examples = {
+            creative: '**Example:** "Create a story about..." or "Write a poem that..."',
+            technical: '**Example:** "Implement a function that..." or "Debug this code..."',
+            educational: '**Example:** "Explain how..." or "Teach me about..."',
+            analytical: '**Example:** "Analyze this data set..." or "Compare these approaches..."',
+            general: '**Example:** Provide specific examples of what you\'re looking for'
+        };
+        
+        return `${examples[intent.type] || examples.general}\n\n`;
+    }
+
+    createOutputFormatting(requirements) {
+        if (requirements.output_format === 'code') {
+            return '**Final Instruction:** Please provide your response with clear explanations and well-formatted code examples.';
+        } else if (requirements.length === 'long') {
+            return '**Final Instruction:** Provide a thorough, detailed response that fully addresses the request.';
+        } else if (requirements.length === 'short') {
+            return '**Final Instruction:** Provide a concise, focused response that directly addresses the request.';
+        } else {
+            return '**Final Instruction:** Provide a clear, well-structured response that thoroughly addresses the request.';
+        }
+    }
+
+    calculateScore(analysis) {
+        let score = 50; // Base score
+
+        // Intent clarity bonus
+        score += analysis.intent.confidence * 20;
+
+        // Completeness bonus
+        score += analysis.diagnosis.completeness_score * 20;
+
+        // Penalty for issues
+        analysis.diagnosis.issues.forEach(issue => {
+            if (issue.severity === 'high') score -= 15;
+            else if (issue.severity === 'medium') score -= 10;
+            else score -= 5;
+        });
+
+        // Context bonus
+        if (analysis.context.domain !== 'general') score += 10;
+
+        return Math.max(0, Math.min(100, Math.round(score)));
+    }
+
+    calculateConfidence(pattern, input) {
+        const matches = (input.match(new RegExp(pattern.source, 'gi')) || []).length;
+        return Math.min(1.0, 0.5 + (matches * 0.2));
+    }
+
+    calculateCompletenessScore(analysis) {
+        let score = 0.5; // Base score
+        
+        if (analysis.entities.concepts.length > 0) score += 0.2;
+        if (analysis.context.domain !== 'general') score += 0.15;
+        if (analysis.requirements.output_format !== 'text') score += 0.1;
+        if (analysis.constraints.content_constraints.length > 0) score += 0.05;
+        
+        return Math.min(1.0, score);
+    }
+
+    displayResults(original, optimized, analysis, score) {
+        // Update original input tab
+        document.getElementById('originalDisplay').textContent = original;
+        
+        // Update optimized output
+        document.getElementById('optimizedOutput').value = optimized;
+        
+        // Update analysis tab
+        this.displayAnalysis(analysis);
+        
+        // Update process steps with results
+        this.updateProcessSteps(analysis);
+    }
+
+    displayAnalysis(analysis) {
+        const analysisContent = document.getElementById('analysisDisplay');
+        
+        analysisContent.innerHTML = `
+            <h4>Intent Analysis</h4>
+            <p><strong>Type:</strong> ${analysis.intent.type.replace('_', ' ')} (${Math.round(analysis.intent.confidence * 100)}% confidence)</p>
+            <p><strong>Description:</strong> ${analysis.intent.description}</p>
+            
+            <h4>Key Entities Identified</h4>
+            <ul>
+                ${analysis.entities.concepts.length > 0 ? `<li><strong>Concepts:</strong> ${analysis.entities.concepts.slice(0, 5).join(', ')}</li>` : ''}
+                ${analysis.entities.actions.length > 0 ? `<li><strong>Actions:</strong> ${analysis.entities.actions.slice(0, 5).join(', ')}</li>` : ''}
+                ${analysis.entities.people.length > 0 ? `<li><strong>People/Roles:</strong> ${analysis.entities.people.slice(0, 5).join(', ')}</li>` : ''}
+                ${analysis.entities.places.length > 0 ? `<li><strong>Locations:</strong> ${analysis.entities.places.slice(0, 5).join(', ')}</li>` : ''}
+            </ul>
+            
+            <h4>Context & Requirements</h4>
+            <p><strong>Domain:</strong> ${analysis.context.domain}</p>
+            <p><strong>Timeframe:</strong> ${analysis.context.timeframe}</p>
+            <p><strong>Output Format:</strong> ${analysis.requirements.output_format}</p>
+            <p><strong>Tone:</strong> ${analysis.requirements.tone}</p>
+            <p><strong>Detail Level:</strong> ${analysis.requirements.length}</p>
+            
+            <h4>Issues Identified</h4>
+            ${analysis.diagnosis.issues.length > 0 ? 
+                `<ul>${analysis.diagnosis.issues.map(issue => 
+                    `<li><strong>${issue.severity.toUpperCase()}:</strong> ${issue.description} - ${issue.suggestion}</li>`
+                ).join('')}</ul>` : 
+                '<p>No significant issues detected. Good clarity and completeness!</p>'
+            }
+            
+            <h4>Optimization Strategy</h4>
+            <p><strong>Primary Techniques:</strong> ${analysis.strategy.techniques.join(', ') || 'Standard optimization'}</p>
+            <p><strong>Structure Approach:</strong> ${analysis.strategy.structure.replace('_', ' ')}</p>
+            <p><strong>Enhancements Applied:</strong> ${analysis.strategy.enhancements.join(', ') || 'None needed'}</p>
+        `;
+    }
+
+    updateProcessSteps(analysis) {
+        // Update each step with content
+        this.updateStep('deconstruct', `
+            <p><strong>Intent:</strong> ${analysis.intent.type.replace('_', ' ')}</p>
+            <p><strong>Entities:</strong> ${analysis.entities.concepts.length} concepts identified</p>
+            <p><strong>Domain:</strong> ${analysis.context.domain}</p>
+            <p><strong>Requirements:</strong> ${analysis.requirements.output_format} format</p>
+        `);
+
+        this.updateStep('diagnose', `
+            <p><strong>Issues Found:</strong> ${analysis.diagnosis.issues.length}</p>
+            <p><strong>Clarity Score:</strong> ${Math.round(analysis.diagnosis.overall_clarity * 100)}%</p>
+            <p><strong>Completeness:</strong> ${Math.round(analysis.diagnosis.completeness_score * 100)}%</p>
+            ${analysis.diagnosis.issues.length > 0 ? 
+                `<p><strong>Main Issue:</strong> ${analysis.diagnosis.issues[0].description}</p>` : 
+                '<p>No critical issues detected</p>'
+            }
+        `);
+
+        this.updateStep('develop', `
+            <p><strong>Techniques:</strong> ${analysis.strategy.techniques.join(', ') || 'Standard'}</p>
+            <p><strong>Structure:</strong> ${analysis.strategy.structure.replace('_', ' ')}</p>
+            <p><strong>Approach:</strong> ${analysis.strategy.output_approach.replace('_', ' ')}</p>
+        `);
+
+        this.updateStep('deliver', `
+            <p><strong>Optimized Length:</strong> ${document.getElementById('optimizedOutput').value.split(/\s+/).length} words</p>
+            <p><strong>Structure:</strong> Role + Context + Task + Format + Constraints</p>
+            <p><strong>Ready for use:</strong> ✅ Optimized prompt generated</p>
+        `);
+    }
+
+    updateStep(stepId, content) {
+        const stepElement = document.getElementById(`step-${stepId}`);
+        const contentElement = document.getElementById(`content-${stepId}`);
+        
+        contentElement.innerHTML = content;
+        stepElement.classList.add('active');
+        
+        setTimeout(() => {
+            stepElement.classList.add('complete');
+        }, 500);
+    }
+
+    updateScoreGauge(score) {
+        const scoreCircle = document.getElementById('scoreCircle');
+        const scoreValue = document.getElementById('scoreValue');
+        
+        const circumference = 2 * Math.PI * 52;
+        const offset = circumference - (score / 100) * circumference;
+        
+        scoreCircle.style.strokeDashoffset = offset;
+        scoreValue.textContent = score;
+        
+        // Animate score
+        let currentScore = 0;
+        const increment = score / 50;
+        const timer = setInterval(() => {
+            currentScore += increment;
+            if (currentScore >= score) {
+                currentScore = score;
+                clearInterval(timer);
+            }
+            scoreValue.textContent = Math.round(currentScore);
+        }, 40);
+    }
+
+    async copyToClipboard() {
+        const optimizedText = document.getElementById('optimizedOutput').value;
+        try {
+            await navigator.clipboard.writeText(optimizedText);
+            
+            // Visual feedback
+            const copyBtn = document.getElementById('copyBtn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '✓ Copied!';
+            copyBtn.style.backgroundColor = 'var(--success-500)';
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.style.backgroundColor = '';
+            }, 2000);
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
+        }
+    }
+
+    clearAll() {
+        // Clear the input textarea
+        const rawInput = document.getElementById('rawInput');
+        rawInput.value = '';
+        
+        // Clear the output textarea
+        const optimizedOutput = document.getElementById('optimizedOutput');
+        optimizedOutput.value = '';
+        
+        // Clear the original display
+        const originalDisplay = document.getElementById('originalDisplay');
+        originalDisplay.textContent = '';
+        
+        // Clear the analysis display
+        const analysisDisplay = document.getElementById('analysisDisplay');
+        analysisDisplay.innerHTML = '';
+        
+        // Reset the score
+        const scoreValue = document.getElementById('scoreValue');
+        scoreValue.textContent = '0';
+        
+        // Reset the score circle
+        const scoreCircle = document.getElementById('scoreCircle');
+        scoreCircle.style.strokeDashoffset = '327'; // Reset to full circle
+        
+        // Reset character count
+        const charCount = document.getElementById('charCount');
+        charCount.textContent = '0';
+        
+        // Reset process steps
+        const processSteps = document.getElementById('processSteps');
+        processSteps.innerHTML = '';
+        
+        // Switch back to optimized tab
+        this.switchTab('optimized');
+        
+        // Disable optimize button
+        const optimizeBtn = document.getElementById('optimizeBtn');
+        optimizeBtn.disabled = true;
+        
+        // Focus on input textarea
+        rawInput.focus();
+    }
+
+    showLoading() {
+        document.getElementById('loadingOverlay').classList.add('show');
+    }
+
+    hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    getIntentDescription(type) {
+        const descriptions = {
+            creative: 'Creative content creation requiring imagination and artistic expression',
+            technical: 'Technical implementation, programming, or system-related tasks',
+            educational: 'Teaching, learning, or educational content development',
+            analytical: 'Data analysis, research, or evaluation tasks',
+            problem_solving: 'Strategic problem-solving and solution development',
+            generation: 'Content generation, production, or creation tasks',
+            general: 'General task requiring AI assistance'
+        };
+        return descriptions[type] || descriptions.general;
+    }
+
+    // Icon getters
+    getDeconstructIcon() {
+        return `
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11H1l6-6 6 6zM9 13h6l-6 6-6-6z"/>
+                <path d="M15 7h6l-6 6-6-6z"/>
+            </svg>
+        `;
+    }
+
+    getDiagnoseIcon() {
+        return `
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m11-7l-6 6m6-6l-6-6"/>
+            </svg>
+        `;
+    }
+
+    getDevelopIcon() {
+        return `
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10,9 9,9 8,9"/>
+            </svg>
+        `;
+    }
+
+    getDeliverIcon() {
+        return `
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13"/>
+                <polygon points="22,2 15,22 11,13 2,9"/>
+            </svg>
+        `;
+    }
+}
+
+// Initialize the optimizer when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    new PromptOptimizer();
+});
+    </script>
+</body>
+</html>
